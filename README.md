@@ -1,6 +1,6 @@
 # Pinjamin Microservices
 
-Mini project pinjaman online: daftar nasabah, pengajuan dan persetujuan pinjaman, jadwal dan pembayaran cicilan, serta laporan tunggakan.
+Proyek kecil pinjaman online. Nasabah didaftarkan, mengajukan pinjaman, lalu setelah disetujui dibuatkan jadwal cicilan. Ada juga laporan untuk melihat siapa yang telat bayar
 
 ## Teknologi
 
@@ -72,14 +72,6 @@ Database dibuat otomatis oleh `init.sql`, dan tabel dibuat oleh aplikasi saat st
 - Status: `PENDING`, `APPROVED`, `REJECTED`, `PAID_OFF`.
 - Pinjaman menjadi `PAID_OFF` setelah semua cicilan dibayar.
 
-## Mencoba Laporan Tunggakan
-
-Cicilan baru belum jatuh tempo. Untuk simulasi, setujui satu pinjaman, lalu mundurkan jatuh temponya (sesuaikan `loan_id`):
-
-```
-docker compose exec postgres psql -U pinjol -d pinjamin_loan_db -c "UPDATE installments SET due_date = due_date - INTERVAL '3 months' WHERE loan_id = 1;"
-```
-
 ## Letak Kemampuan yang Ditunjukkan
 
 | Kemampuan | Lokasi |
@@ -89,8 +81,5 @@ docker compose exec postgres psql -U pinjol -d pinjamin_loan_db -c "UPDATE insta
 | Native SQL | `InstallmentRepository.findOverdueLoans` (`JOIN`, `GROUP BY`, `HAVING`, agregasi) |
 | Microservices dan Containerization | `user-service`, `loan-service`, `Dockerfile`, `compose.yaml` |
 
-## Batasan
-
-- Belum ada login, sehingga semua endpoint bisa diakses siapa saja.
-- Pembayaran hanya simulasi.
-- Belum ada unit test untuk logika bisnis.
+Yang belum ada
+Belum ada login dan unit test untuk logika bisnis. Pembayaran juga masih simulasi.
