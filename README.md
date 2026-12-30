@@ -1,96 +1,63 @@
-# Pinjamin Microservices
+# Pinjamin
 
-Mini project pinjaman online: daftar nasabah, pengajuan dan persetujuan pinjaman, jadwal dan pembayaran cicilan, serta laporan tunggakan.
+Proyek kecil pinjaman online. Nasabah didaftarkan, mengajukan pinjaman, lalu setelah disetujui dibuatkan jadwal cicilan. Ada juga laporan untuk melihat siapa yang telat bayar.
 
-## Teknologi
+Isinya dua service dengan database terpisah:
 
-Java 25, Spring Boot 4, Spring Data JPA, PostgreSQL 16, Docker Compose
+- `user-service` (port 8081) untuk data nasabah
+- `loan-service` (port 8080) untuk pinjaman, cicilan, dan laporan
 
-## Arsitektur
+Sebelum menyimpan pengajuan, `loan-service` bertanya dulu ke `user-service` apakah nasabahnya ada.
 
-| Service | Port | Database | Tugas |
-|---|---|---|---|
-| `user-service` | 8081 | `pinjamin_user_db` | Data nasabah |
-| `loan-service` | 8080 | `pinjamin_loan_db` | Pinjaman, cicilan, laporan |
+Dibuat dengan Java 25, Spring Boot 4, PostgreSQL 16, dan Docker Compose.
 
-`loan-service` memeriksa nasabah ke `user-service` lewat REST. Tiap service punya database sendiri.
+## Menjalankan
 
-## Cara Menjalankan
+Buat file `.env` di folder utama:
 
-Kebutuhan: Docker Desktop, serta port 8080 dan 8081 yang kosong.
+```
+DB_PASSWORD=bebas
+```
 
-1. Clone repo, lalu masuk ke folder proyek.
-2. Buat file `.env` di folder utama:
+Lalu:
 
-   ```
-   DB_PASSWORD=isi_password_bebas
-   ```
-
-3. Jalankan:
-
-   ```
-   docker compose up --build
-   ```
-
-Database dibuat otomatis oleh `init.sql`, dan tabel dibuat oleh aplikasi saat start.
+```
+docker compose up --build
+```
 
 ## Endpoint
 
-### user-service (`http://localhost:8081`)
+user-service:
 
-| Method | URL | Fungsi |
-|---|---|---|
-| POST | `/customers` | Daftar nasabah |
-| GET | `/customers` | Lihat semua nasabah |
-| GET | `/customers/{id}` | Lihat detail nasabah |
+- `POST /customers`, `GET /customers`, `GET /customers/{id}`
+
+loan-service:
+
+- `POST /loans`, `GET /loans`, `GET /loans/{id}`
+- `POST /loans/{id}/approve` atau `/reject`
+- `GET /loans/{id}/installments`
+- `POST /installments/{id}/pay`
+- `GET /reports/overdue?minDays=1`
+
+Contoh body:
 
 ```json
 { "fullName": "Budi", "nationalId": "3171000000000001", "monthlyIncome": 8000000 }
-```
-
-### loan-service (`http://localhost:8080`)
-
-| Method | URL | Fungsi |
-|---|---|---|
-| POST | `/loans` | Ajukan pinjaman |
-| GET | `/loans` | Lihat semua pinjaman |
-| GET | `/loans/{id}` | Lihat detail pinjaman |
-| POST | `/loans/{id}/approve` | Setujui dan buat jadwal cicilan |
-| POST | `/loans/{id}/reject` | Tolak pinjaman |
-| GET | `/loans/{id}/installments` | Lihat jadwal cicilan |
-| POST | `/installments/{id}/pay` | Bayar cicilan |
-| GET | `/reports/overdue?minDays=1` | Laporan tunggakan |
-
-```json
 { "customerId": 1, "amount": 5000000, "tenorMonths": 6 }
 ```
 
-## Aturan Bisnis
+Pinjaman minimal Rp500.000, tenor 1-24 bulan, bunga flat 1% per bulan.
 
-- Pinjaman minimal Rp500.000, tenor 1 sampai 24 bulan.
-- Bunga flat 1% per bulan.
-- Status: `PENDING`, `APPROVED`, `REJECTED`, `PAID_OFF`.
-- Pinjaman menjadi `PAID_OFF` setelah semua cicilan dibayar.
+## Laporan tunggakan
 
-## Mencoba Laporan Tunggakan
+Query-nya native SQL di `InstallmentRepository`, lalu hasilnya dikelompokkan dengan Java Stream di `ReportService` (1-30, 31-60, dan di atas 60 hari).
 
-Cicilan baru belum jatuh tempo. Untuk simulasi, setujui satu pinjaman, lalu mundurkan jatuh temponya (sesuaikan `loan_id`):
+Cicilan baru tentu belum telat. Untuk mencoba, mundurkan jatuh temponya:
 
 ```
 docker compose exec postgres psql -U pinjol -d pinjamin_loan_db -c "UPDATE installments SET due_date = due_date - INTERVAL '3 months' WHERE loan_id = 1;"
 ```
 
-## Letak Kemampuan yang Ditunjukkan
+## Yang belum ada
 
-| Kemampuan | Lokasi |
-|---|---|
-| Spring IoC | Controller, service, dan `CustomerClient` dengan constructor injection |
-| Java Stream | `ReportService` (`groupingBy`, `map`, `reduce`), `LoanService` (`IntStream`) |
-| Native SQL | `InstallmentRepository.findOverdueLoans` (`JOIN`, `GROUP BY`, `HAVING`, agregasi) |
-| Microservices dan Containerization | `user-service`, `loan-service`, `Dockerfile`, `compose.yaml` |
-
-## Batasan
-
-- Belum ada login, sehingga semua endpoint bisa diakses siapa saja.
-- Pembayaran hanya simulasi.
-- Belum ada unit test untuk logika bisnis.
+Belum ada login dan unit test untuk logika bisnis. Pembayaran juga masih simulasi.
