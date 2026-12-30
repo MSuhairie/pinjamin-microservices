@@ -82,4 +82,4 @@ Database dibuat otomatis oleh `init.sql`, dan tabel dibuat oleh aplikasi saat st
 | Microservices dan Containerization | `user-service`, `loan-service`, `Dockerfile`, `compose.yaml` |
 
 Yang belum ada
-Belum ada login dan unit test untuk logika bisnis. Pembayaran juga masih simulasi.
+Belum ada login. Pembayaran juga masih simulasi. Unit test baru mencakup jadwal cicilan, pembayaran ganda, dan laporan tunggakan.
