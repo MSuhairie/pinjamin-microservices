@@ -28,6 +28,13 @@ public class Customer {
         this.createdAt = LocalDateTime.now();
     }
 
+    // Mengubah data nasabah
+    public void update(String fullName, String nationalId, BigDecimal monthlyIncome) {
+        this.fullName = fullName;
+        this.nationalId = nationalId;
+        this.monthlyIncome = monthlyIncome;
+    }
+
     // Mengambil id nasabah
     public Long getId() { return id; }
     // Mengambil nama nasabah

@@ -105,4 +105,9 @@ public class LoanService {
                 .mapToObj(n -> new Installment(loan.getId(), n, n == tenor ? last : monthly, today.plusMonths(n)))
                 .toList();
     }
+
+    // Memeriksa apakah nasabah punya pinjaman
+    public boolean hasLoans(Long customerId) {
+        return repository.existsByCustomerId(customerId);
+    }
 }

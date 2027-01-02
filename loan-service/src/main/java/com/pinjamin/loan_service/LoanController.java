@@ -52,4 +52,10 @@ public class LoanController {
     public List<Installment> findInstallments(@PathVariable Long id) {
         return service.findInstallments(id);
     }
+
+    // GET /loans/customers/{customerId}/exists dipakai user-service sebelum menghapus nasabah
+    @GetMapping("/customers/{customerId}/exists")
+    public boolean hasLoans(@PathVariable Long customerId) {
+        return service.hasLoans(customerId);
+    }
 }

@@ -34,4 +34,17 @@ public class CustomerController {
     public Customer findById(@PathVariable Long id) {
         return service.findById(id);
     }
+
+    // PUT /customers/{id} untuk mengubah data nasabah
+    @PutMapping("/{id}")
+    public Customer update(@PathVariable Long id, @Valid @RequestBody CustomerRequest request) {
+        return service.update(id, request);
+    }
+
+    // DELETE /customers/{id} untuk menghapus nasabah
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
 }

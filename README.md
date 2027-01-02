@@ -1,6 +1,6 @@
 # Pinjamin Microservices
 
-Proyek kecil pinjaman online. Nasabah didaftarkan, mengajukan pinjaman, lalu setelah disetujui dibuatkan jadwal cicilan. Ada juga laporan untuk melihat siapa yang telat bayar
+Proyek kecil pinjaman online. Nasabah didaftarkan, mengajukan pinjaman, lalu setelah disetujui dibuatkan jadwal cicilan. Ada juga laporan untuk melihat siapa yang telat bayar.
 
 ## Teknologi
 
@@ -13,7 +13,7 @@ Java 25, Spring Boot 4, Spring Data JPA, PostgreSQL 16, Docker Compose
 | `user-service` | 8081 | `pinjamin_user_db` | Data nasabah |
 | `loan-service` | 8080 | `pinjamin_loan_db` | Pinjaman, cicilan, laporan |
 
-`loan-service` memeriksa nasabah ke `user-service` lewat REST. Tiap service punya database sendiri.
+`loan-service` memeriksa nasabah ke `user-service` lewat REST, dan `user-service` memeriksa pinjaman ke `loan-service` sebelum menghapus nasabah. Tiap service punya database sendiri.
 
 ## Cara Menjalankan
 
@@ -43,6 +43,8 @@ Database dibuat otomatis oleh `init.sql`, dan tabel dibuat oleh aplikasi saat st
 | POST | `/customers` | Daftar nasabah |
 | GET | `/customers` | Lihat semua nasabah |
 | GET | `/customers/{id}` | Lihat detail nasabah |
+| PUT | `/customers/{id}` | Ubah data nasabah |
+| DELETE | `/customers/{id}` | Hapus nasabah |
 
 ```json
 { "fullName": "Budi", "nationalId": "3171000000000001", "monthlyIncome": 8000000 }
@@ -81,5 +83,6 @@ Database dibuat otomatis oleh `init.sql`, dan tabel dibuat oleh aplikasi saat st
 | Native SQL | `InstallmentRepository.findOverdueLoans` (`JOIN`, `GROUP BY`, `HAVING`, agregasi) |
 | Microservices dan Containerization | `user-service`, `loan-service`, `Dockerfile`, `compose.yaml` |
 
-Yang belum ada
+## Yang Belum Ada
+
 Belum ada login. Pembayaran juga masih simulasi. Unit test baru mencakup jadwal cicilan, pembayaran ganda, dan laporan tunggakan.
